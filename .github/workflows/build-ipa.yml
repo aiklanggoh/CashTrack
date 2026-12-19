@@ -54,6 +54,7 @@ jobs:
               -configuration Release \
               -destination 'generic/platform=iOS' \
               -archivePath build/SpendTrack.xcarchive \
+              -derivedDataPath build \
               DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
               CODE_SIGN_IDENTITY="Apple Distribution" \
               CODE_SIGN_STYLE=Manual \
@@ -68,14 +69,15 @@ jobs:
               -scheme SpendTrack \
               -configuration Release \
               -destination 'generic/platform=iOS' \
+              -derivedDataPath build \
               CODE_SIGNING_ALLOWED=NO \
               build
-            echo "ARTIFACT=build/Release-iphoneos/SpendTrack.app" >> "$GITHUB_OUTPUT"
+            echo "ARTIFACT=build/Build/Products/Release-iphoneos/SpendTrack.app" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: SpendTrack-build
-          path: ${{ steps.signing.outputs.SIGNED == 'true' && 'build/SpendTrack.ipa' || 'build/Release-iphoneos/SpendTrack.app' }}
+          path: ${{ steps.signing.outputs.SIGNED == 'true' && 'build/SpendTrack.ipa' || 'build/Build/Products/Release-iphoneos/SpendTrack.app' }}
           if-no-files-found: error
