@@ -42,6 +42,7 @@ jobs:
           p12-password: ${{ secrets.CERTIFICATE_P12_PASSWORD }}
 
       - name: Build unsigned or signed IPA
+        id: build
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -72,12 +73,19 @@ jobs:
               -derivedDataPath build \
               CODE_SIGNING_ALLOWED=NO \
               build
-            echo "ARTIFACT=build/Build/Products/Release-iphoneos/SpendTrack.app" >> "$GITHUB_OUTPUT"
+            # Locate the built .app reliably (path varies by Xcode version).
+            APP_PATH=$(find build -name "SpendTrack.app" -type d | head -1)
+            if [ -z "$APP_PATH" ]; then
+              echo "::error::Could not find SpendTrack.app in build/"
+              exit 1
+            fi
+            echo "Found app at: $APP_PATH"
+            echo "ARTIFACT=$APP_PATH" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: SpendTrack-build
-          path: ${{ steps.signing.outputs.SIGNED == 'true' && 'build/SpendTrack.ipa' || 'build/Build/Products/Release-iphoneos/SpendTrack.app' }}
+          path: ${{ steps.build.outputs.ARTIFACT }}
           if-no-files-found: error
